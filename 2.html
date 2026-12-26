@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FOOTBALL TACTIC PRO | ระบบวิเคราะห์แท็กติกและจัดการทีมฟุตบอล</title>
+  <style>
+    :root {
+      --bg: #071b16;
+      --panel: #102820;
+      --panel2: #17382d;
+      --lime: #b8f36b;
+      --text: #f4f8f2;
+      --muted: #a9bcb0;
+      --line: #315345;
+      --red: #ff7777;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #061711, #0b251c 60%, #102d21);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Noto Sans Thai', sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #081b16ee;
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .top {
+      max-width: 1200px;
+      margin: auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 900; letter-spacing: 1px; color: var(--lime); font-size: 19px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    nav { display: flex; gap: 7px; flex-wrap: wrap; }
+    .nav {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .nav.active, .nav:hover {
+      background: var(--panel2);
+      border-color: var(--line);
+      color: var(--lime);
+    }
+    .account-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 10px 3px 4px;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .avatar-mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: #102016;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-mini img, .avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    main { max-width: 1200px; margin: 24px auto; padding: 0 20px 50px; }
+    .hero {
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(110deg, #163d2d, #10271f);
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+    }
+    .hero h1 { font-size: clamp(24px, 4vw, 40px); margin: 5px 0; }
+    .hero p { color: var(--muted); max-width: 650px; }
+    .tag { color: var(--lime); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      background: var(--lime);
+      color: #102016;
+      font-weight: 800;
+      padding: 10px 15px;
+      cursor: pointer;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+    .btn.danger { background: #572d2d; color: #ffdede; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 18px; }
+    .card h3 { margin: 0 0 8px; }
+    .metric { font-size: 29px; font-weight: 900; color: var(--lime); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin: 9px 0; }
+    .field label { font-size: 13px; color: var(--muted); }
+    input, select, textarea {
+      background: #071a14;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font: inherit;
+      min-width: 0;
+    }
+    input:focus, select:focus, textarea:focus { outline: 1px solid var(--lime); }
+    .pitch {
+      position: relative;
+      max-width: 780px;
+      margin: 15px auto;
+      background: repeating-linear-gradient(90deg, #267044 0, #267044 10%, #22683e 10%, #22683e 20%);
+      border: 3px solid #d7f3d9;
+      border-radius: 12px;
+      aspect-ratio: 1.5;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+    .pitch:before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 2px solid #d7f3d9;
+      pointer-events: none;
+    }
+    .pitch:after {
+      content: '';
+      position: absolute;
+      width: 24%;
+      aspect-ratio: 1;
+      border: 2px solid #d7f3d9;
+      border-radius: 50%;
+      left: 38%;
+      top: 33%;
+      pointer-events: none;
+    }
+    .player {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      text-align: center;
+      z-index: 2;
+      cursor: grab;
+      font-size: 11px;
+      font-weight: 700;
+      text-shadow: 0 1px 3px #000;
+      touch-action: none;
+    }
+    .player.dragging { cursor: grabbing; z-index: 10; }
+    .shirt {
+      width: 34px;
+      height: 34px;
+      margin: auto;
+      border-radius: 50%;
+      background: #e8f7df;
+      color: #17351f;
+      border: 2px solid #102016;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+    .player.gk .shirt { background: var(--lime); color: #0b1c14; }
+    .player small { display: block; background: #071a14c9; border-radius: 5px; padding: 2px; }
+    .zone-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .zone-tag { background: #0b221a; border: 1px solid var(--line); color: var(--lime); padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .table th, .table td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .table th { color: var(--lime); }
+    .pill { background: #234a37; color: var(--lime); padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    .notice { background: #172d23; border: 1px dashed #64876e; border-radius: 12px; padding: 12px; color: #c8d9cb; font-size: 13px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .profile { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .avatar {
+      width: 110px;
+      height: 130px;
+      border: 1px dashed #8aa995;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+    .avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: #102016;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      flex-shrink: 0;
+    }
+    .saved-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card { width: 100%; max-width: 430px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #071a14; padding: 4px; border-radius: 10px; margin: 14px 0; }
+    .auth-tab { border: 0; background: transparent; color: var(--muted); padding: 8px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 700; }
+    .auth-tab.active { background: var(--lime); color: #102016; }
+    .modal-bg { position: fixed; inset: 0; background: #030c09c9; display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 430px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--lime);
+      color: #102016;
+      padding: 12px 18px;
+      border-radius: 10px;
+      display: none;
+      z-index: 90;
+      font-weight: 700;
+    }
+    footer { text-align: center; color: var(--muted); padding: 25px; font-size: 12px; }
+    @media (max-width: 760px) {
+      .top { align-items: flex-start; flex-direction: column; }
+      .grid { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .pitch { aspect-ratio: 1.1; }
+      .player { width: 44px; font-size: 9px; }
+      .shirt { width: 29px; height: 29px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- หน้าจอเข้าสู่ระบบ / สมัครสมาชิก -->
+  <div class="auth-wrap" id="authScreen">
+    <div class="auth-card">
+      <div class="brand" style="text-align:center;">⚽ FOOTBALL TACTIC PRO</div>
+      <div class="sub" style="text-align:center; margin-top:4px;">ระบบวิเคราะห์แท็กติกและจัดการทีมฟุตบอล</div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
+      </div>
+
+      <div class="notice hidden" id="authError" style="background:#572d2d; border-color:#ff7777; color:#ffdede; margin-bottom:10px;"></div>
+
+      <form id="loginForm" onsubmit="loginAccount(event)">
+        <div class="field">
+          <label for="loginIdentifier">อีเมล</label>
+          <input id="loginIdentifier" type="text" required placeholder="กรอกอีเมล">
+        </div>
+        <div class="field">
+          <label for="loginPassword">รหัสผ่าน</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••">
+        </div>
+        <button class="btn" type="submit" style="width:100%; justify-content:center; margin-top:8px;">เข้าสู่ระบบ</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="registerAccount(event)">
+        <div class="field">
+          <label for="regName">ชื่อที่แสดง</label>
+          <input id="regName" type="text" required placeholder="เช่น โค้ชกิตติพงษ์">
+        </div>
+        <div class="field">
+          <label for="regEmail">อีเมล</label>
+          <input id="regEmail" type="email" required placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label for="regPassword">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+          <input id="regPassword" type="password" minlength="6" required placeholder="••••••••">
+        </div>
+        <button class="btn" type="submit" style="width:100%; justify-content:center; margin-top:8px;">สมัครสมาชิก</button>
+      </form>
+
+      <div class="notice" style="margin-top:14px;">
+        ข้อมูลแผนการเล่น ทีม และรูปโปรไฟล์จะถูกบันทึกแยกตามบัญชีผู้ใช้แต่ละคน และกู้คืนข้อมูลล่าสุดอัตโนมัติเมื่อกลับเข้ามา
+      </div>
+    </div>
+  </div>
+
+  <!-- แอปพลิเคชันหลัก -->
+  <div id="appShell" class="hidden">
+    <header>
+      <div class="top">
+        <div>
+          <div class="brand">⚽ FOOTBALL TACTIC PRO</div>
+          <div class="sub">ระบบวิเคราะห์แท็กติกและจัดการทีมฟุตบอล</div>
+        </div>
+        <nav id="nav">
+          <button class="nav active" data-page="home">หน้าหลัก</button>
+          <button class="nav" data-page="tactics">จัดแผนทีม</button>
+          <button class="nav" data-page="teams">จัดการทีม</button>
+          <button class="nav" data-page="users">ผู้ใช้งาน</button>
+          <button class="nav" data-page="developer">ผู้พัฒนา</button>
+        </nav>
+        <div class="account-bar">
+          <button type="button" class="user-chip" onclick="openProfileModal()" title="แก้ไขโปรไฟล์">
+            <span class="avatar-mini" id="headerAvatar">U</span>
+            <span id="headerName">ผู้ใช้งาน</span>
+          </button>
+          <button type="button" class="btn secondary sm" onclick="syncLatestNow(true)">ซิงก์ล่าสุด</button>
+          <button type="button" class="btn danger sm" onclick="logoutAccount()">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="home" class="section active">
+        <div class="hero">
+          <div>
+            <div class="tag">MIDTERM PROJECT • SPORTS AI</div>
+            <h1>วางแผนให้เหนือกว่า<br>ทุกการแข่งขัน</h1>
+            <p>เครื่องมือช่วยวางแท็กติกฟุตบอล จัดตำแหน่งผู้เล่น วิเคราะห์สมดุลทีม และบันทึกแผนการเล่น เหมาะสำหรับนักศึกษา โค้ช และผู้ที่สนใจกีฬาฟุตบอล</p>
+            <div class="actions">
+              <button class="btn" onclick="showPage('tactics')">เริ่มจัดแผนการเล่น →</button>
+              <button class="btn secondary" onclick="openProfileModal()">แก้ไขโปรไฟล์</button>
+            </div>
+          </div>
+          <div style="font-size:90px">⚽</div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="muted">จำนวนผู้ใช้งานในระบบ</div>
+            <div class="metric" id="userMetric">10</div>
+            <div class="muted">บัญชีในระบบ</div>
+          </div>
+          <div class="card">
+            <div class="muted">แผนการเล่นที่บันทึก</div>
+            <div class="metric" id="tacticMetric">0</div>
+            <div class="muted">แผนของบัญชีนี้</div>
+          </div>
+          <div class="card">
+            <div class="muted">รูปแบบแผน</div>
+            <div class="metric">3</div>
+            <div class="muted">4-3-3 / 4-4-2 / 3-5-2</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>เกี่ยวกับระบบ</h3>
+          <p class="muted">ระบบต้นแบบนี้ใช้หลักการวิเคราะห์ข้อมูลเชิงกีฬา เช่น จำนวนผู้เล่นในแต่ละแนว ความสมดุลเกมรุก–เกมรับ และตำแหน่งบนสนาม เพื่อสร้างคำแนะนำอัตโนมัติแบบจำลอง</p>
+          <div class="notice" id="lastSyncInfo">สถานะ: พร้อมบันทึกและกู้คืนข้อมูลล่าสุดอัตโนมัติ</div>
+        </div>
+      </section>
+
+      <section id="tactics" class="section">
+        <div class="row">
+          <div>
+            <h2>จัดแผนแท็กติกฟุตบอล</h2>
+            <p class="muted">เลือกแผน แล้วลากผู้เล่นเพื่อปรับตำแหน่งบนสนามได้</p>
+          </div>
+          <div class="actions">
+            <select id="formation" onchange="onFormationChange()">
+              <option>4-3-3</option>
+              <option>4-4-2</option>
+              <option>3-5-2</option>
+            </select>
+            <button class="btn secondary" onclick="resetCoords()">รีเซ็ตตำแหน่ง</button>
+            <button class="btn" onclick="saveTactic()">บันทึกแผน</button>
+          </div>
+        </div>
+        <div class="pitch" id="pitch"></div>
+        <div class="grid">
+          <div class="card">
+            <h3>วิเคราะห์แท็กติกด้วย AI จำลอง</h3>
+            <div class="zone-row" id="zoneSummary"></div>
+            <p class="muted" id="analysis">เลือกแผนเพื่อดูคำแนะนำ</p>
+            <button class="btn secondary sm" onclick="analyze()">วิเคราะห์แผน</button>
+          </div>
+          <div class="card">
+            <h3>ข้อมูลทีม</h3>
+            <div class="field"><label>ชื่อทีม</label><input id="teamName" value="มหาวิทยาลัย สปอร์ต เอฟซี"></div>
+            <div class="field"><label>ชื่อแผน</label><input id="tacticName" placeholder="เช่น แผนเกมรุกนัดชิง"></div>
+          </div>
+          <div class="card">
+            <h3>คำแนะนำการใช้งาน</h3>
+            <p class="muted">ลากวงกลมผู้เล่นเพื่อปรับตำแหน่งบนสนาม ระบบบันทึกพิกัดและข้อมูลล่าสุดให้อัตโนมัติ กดบันทึกเพื่อเก็บแผนลงรายการ</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>แผนที่บันทึกไว้</h3>
+          <div id="savedTactics" class="muted">ยังไม่มีแผนที่บันทึก</div>
+        </div>
+      </section>
+
+      <section id="teams" class="section">
+        <div class="row">
+          <div>
+            <h2>จัดการทีมฟุตบอล</h2>
+            <p class="muted">เพิ่ม แก้ไข ลบ และค้นหาข้อมูลทีม</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <input id="teamSearch" placeholder="ค้นหาชื่อทีม..." oninput="renderTeams()" style="flex:1; max-width:340px;">
+            <button class="btn" onclick="openTeamModal()">+ เพิ่มทีม</button>
+          </div>
+          <div id="teamList"></div>
+        </div>
+      </section>
+
+      <section id="users" class="section">
+        <h2>ผู้ใช้งานระบบ</h2>
+        <p class="muted">จัดการรายชื่อผู้ใช้งาน สามารถเพิ่ม แก้ไข ลบ และค้นหาได้</p>
+        <div class="card">
+          <div class="row">
+            <input id="userSearch" placeholder="ค้นหาชื่อหรืออีเมล..." oninput="renderUsers()" style="flex:1; max-width:340px;">
+            <button class="btn" onclick="openUserModal()">+ เพิ่มผู้ใช้งาน</button>
+          </div>
+          <div id="userList"></div>
+        </div>
+      </section>
+
+      <section id="developer" class="section">
+        <h2>ผู้พัฒนาเว็บไซต์</h2>
+        <div class="card profile">
+          <div class="avatar" id="devAvatar">พื้นที่สำหรับ<br>ภาพนักศึกษา<br><small>รอใส่รูปจริง</small></div>
+          <div>
+            <div class="tag">STUDENT DEVELOPER</div>
+            <h2>เทพพิทักษ์ โลบ้านไผ่</h2>
+            <p>รหัสนักศึกษา: <b>691170034-3</b></p>
+            <p class="muted">โครงงานสอบกลางภาควิชา การวิเคราะห์และพัฒนาระบบด้วยปัญญาประดิษฐ์ด้านกีฬา</p>
+          </div>
+        </div>
+        <div class="notice" style="margin-top:14px">
+          ข้อมูลบันทึกแยกตามบัญชีผู้ใช้บน Cloud Firestore และกู้คืนข้อมูลล่าสุดอัตโนมัติ
+        </div>
+      </section>
+    </main>
+
+    <footer>FOOTBALL TACTIC PRO • ระบบเพื่อการศึกษา • พัฒนาโดย เทพพิทักษ์ โลบ้านไผ่</footer>
+  </div>
+
+  <!-- Modal แก้ไขโปรไฟล์และอัปโหลดรูป -->
+  <div class="modal-bg" id="profileModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0; color:var(--lime);">โปรไฟล์ของฉัน</h3>
+      <div class="row" style="justify-content:flex-start; margin-bottom:10px;">
+        <div class="avatar-lg" id="profilePreview">U</div>
+        <div class="actions">
+          <label class="btn secondary sm" style="cursor:pointer;">
+            เลือกรูปโปรไฟล์
+            <input type="file" id="profileFile" accept="image/*" class="hidden" onchange="onProfileFileChange(event)">
+          </label>
+          <button type="button" class="btn danger sm" onclick="clearProfileAvatar()">ลบรูป</button>
+        </div>
+      </div>
+      <div class="field"><label>ชื่อที่แสดง</label><input id="profName"></div>
+      <div class="field"><label>บทบาท / ตำแหน่ง</label><input id="profBio" placeholder="เช่น โค้ช, ผู้จัดการทีม"></div>
+      <div class="field"><label>อีเมล</label><input id="profEmail" disabled style="opacity:.7;"></div>
+      <div class="modal-box-actions row" style="justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn secondary" onclick="closeModal('profileModal')">ยกเลิก</button>
+        <button type="button" class="btn" onclick="saveProfile()">บันทึกโปรไฟล์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ทีม -->
+  <div class="modal-bg" id="teamModal">
+    <div class="modal-box">
+      <h3 id="teamModalTitle" style="margin-top:0; color:var(--lime);">เพิ่มทีม</h3>
+      <input type="hidden" id="teamIdx">
+      <div class="field"><label>ชื่อทีม</label><input id="mTeamName"></div>
+      <div class="field"><label>ผู้ฝึกสอน</label><input id="mTeamCoach"></div>
+      <div class="field"><label>จำนวนผู้เล่น</label><input id="mTeamPlayers" type="number" min="0" value="20"></div>
+      <div class="row" style="justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn secondary" onclick="closeModal('teamModal')">ยกเลิก</button>
+        <button type="button" class="btn" onclick="submitTeam()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ผู้ใช้งาน -->
+  <div class="modal-bg" id="userModal">
+    <div class="modal-box">
+      <h3 id="userModalTitle" style="margin-top:0; color:var(--lime);">เพิ่มผู้ใช้งาน</h3>
+      <input type="hidden" id="userIdx">
+      <div class="field"><label>ชื่อผู้ใช้</label><input id="mUserName"></div>
+      <div class="field"><label>อีเมล</label><input id="mUserEmail" type="email"></div>
+      <div class="field">
+        <label>สิทธิ์</label>
+        <select id="mUserRole">
+          <option value="สมาชิก">สมาชิก</option>
+          <option value="ผู้ดูแล">ผู้ดูแล</option>
+        </select>
+      </div>
+      <div class="row" style="justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn secondary" onclick="closeModal('userModal')">ยกเลิก</button>
+        <button type="button" class="btn" onclick="submitUser()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ยืนยันการลบ -->
+  <div class="modal-bg" id="confirmModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0; color:var(--lime);">ยืนยันการลบ</h3>
+      <p class="muted" id="confirmMessage">ต้องการลบรายการนี้ใช่หรือไม่?</p>
+      <div class="row" style="justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn secondary" onclick="closeModal('confirmModal')">ยกเลิก</button>
+        <button type="button" class="btn danger" id="confirmOkBtn">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile as updateAuthProfile } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs3K3FqEK4CrsFgS7IX_eLukF99gamOWY",
+      authDomain: "football-tactic-34-3.firebaseapp.com",
+      projectId: "football-tactic-34-3",
+      storageBucket: "football-tactic-34-3.firebasestorage.app",
+      messagingSenderId: "145032606929",
+      appId: "1:145032606929:web:52f0fa8a3881872e9c81f0"
+    };
+    const firebaseApp = initializeApp(firebaseConfig);
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+
+    // ==================== ข้อมูลเริ่มต้น ====================
+    const defaultTeams = [
+      { name: 'มหาวิทยาลัย สปอร์ต เอฟซี', coach: 'โค้ชสมชาย', players: 22 },
+      { name: 'วิทยาลัย ยูไนเต็ด', coach: 'โค้ชวิชัย', players: 20 },
+      { name: 'เยาวชนอะคาเดมี', coach: 'โค้ชอนันต์', players: 18 }
+    ];
+
+    const layouts = {
+      '4-3-3': [[50,90],[18,72],[39,76],[61,76],[82,72],[30,52],[50,57],[70,52],[18,25],[50,17],[82,25]],
+      '4-4-2': [[50,90],[18,72],[39,76],[61,76],[82,72],[18,50],[39,50],[61,50],[82,50],[37,22],[63,22]],
+      '3-5-2': [[50,90],[28,72],[50,76],[72,72],[12,50],[32,53],[50,45],[68,53],[88,50],[38,22],[62,22]]
+    };
+    const names = ['GK','LB','CB','CB','RB','CM','CM','CM','LW','ST','RW'];
+
+    let currentAccount = null;
+    window.currentUserEmail = '';
+    window.currentUserId = '';
+
+    let users = [];
+    let teams = defaultTeams.map(t => ({ ...t }));
+    let tactics = [];
+    let coords = layouts['4-3-3'].map(a => a.slice());
+    let pendingAvatar = undefined;
+    let confirmAction = null;
+    let saveTimer = null;
+
+    const LATEST_KEY = 'ftp_latest_state_v1';
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ==================== ระบบบัญชีผู้ใช้: Firebase Authentication ====================
+    function switchAuthTab(mode) {
+      document.getElementById('authError').classList.add('hidden');
+      const isLogin = mode === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+    }
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function authErrorThai(err) {
+      const map = {
+        'auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง',
+        'auth/user-not-found':'ไม่พบบัญชีผู้ใช้นี้',
+        'auth/wrong-password':'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+        'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+        'auth/email-already-in-use':'อีเมลนี้ถูกใช้งานแล้ว',
+        'auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',
+        'permission-denied':'ไม่มีสิทธิ์เข้าถึงข้อมูลนี้'
+      };
+      return map[err?.code] || err?.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่';
+    }
+    async function loginAccount(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+      const pw = document.getElementById('loginPassword').value;
+      try { await signInWithEmailAndPassword(auth, email, pw); toast('เข้าสู่ระบบเรียบร้อย'); }
+      catch (err) { showAuthError(authErrorThai(err)); }
+    }
+    async function registerAccount(e) {
+      e.preventDefault();
+      const displayName = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pw = document.getElementById('regPassword').value;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pw);
+        if (displayName) await updateAuthProfile(cred.user, { displayName });
+        await setDoc(doc(db, 'users', cred.user.uid), {
+          uid: cred.user.uid, email, displayName: displayName || email,
+          bio: '', photoURL: '', role: 'user', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+        toast('สมัครสมาชิกเรียบร้อย');
+      } catch (err) { showAuthError(authErrorThai(err)); }
+    }
+    async function logoutAccount() {
+      try { await saveLatestNow(true); await signOut(auth); toast('ออกจากระบบแล้ว'); }
+      catch (err) { toast(authErrorThai(err)); }
+    }
+    function renderHeaderAccount() {
+      if (!currentAccount) return;
+      document.getElementById('headerName').textContent = currentAccount.displayName || currentAccount.email;
+      const el = document.getElementById('headerAvatar');
+      if (currentAccount.photoURL) el.innerHTML = `<img src="${esc(currentAccount.photoURL)}" alt="avatar">`;
+      else el.textContent = (currentAccount.displayName || 'U').slice(0,1).toUpperCase();
+      const roleLabel = currentAccount.role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก';
+      const roleEl = document.querySelector('.account-bar .muted');
+      if (roleEl) roleEl.textContent = roleLabel;
+      const usersNav = document.querySelector('[data-page="users"]');
+      if (usersNav) usersNav.style.display = currentAccount.role === 'admin' ? '' : 'none';
+      const teamsNav = document.querySelector('[data-page="teams"]');
+      if (teamsNav) teamsNav.style.display = currentAccount.role === 'admin' ? '' : 'none';
+    }
+
+    // ==================== โปรไฟล์และอัปโหลดรูป (Canvas) ====================
+    function openProfileModal() {
+      if (!currentAccount) return;
+      pendingAvatar = undefined;
+      document.getElementById('profName').value = currentAccount.displayName || '';
+      document.getElementById('profBio').value = currentAccount.bio || '';
+      document.getElementById('profEmail').value = currentAccount.email || '';
+      renderProfilePreview(currentAccount.photoURL || '');
+      openModal('profileModal');
+    }
+
+    function renderProfilePreview(src) {
+      const el = document.getElementById('profilePreview');
+      if (src) {
+        el.innerHTML = `<img src="${esc(src)}" alt="preview">`;
+      } else {
+        el.textContent = (currentAccount?.displayName || 'U').slice(0, 1).toUpperCase();
+      }
+    }
+
+    function onProfileFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 220;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > max) { h = Math.round(h * max / w); w = max; } }
+          else { if (h > max) { w = Math.round(w * max / h); h = max; } }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          pendingAvatar = canvas.toDataURL('image/jpeg', 0.82);
+          renderProfilePreview(pendingAvatar);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProfileAvatar() {
+      pendingAvatar = '';
+      renderProfilePreview('');
+    }
+
+    async function saveProfile() {
+      if (!currentAccount) return;
+      const displayName = document.getElementById('profName').value.trim() || currentAccount.email;
+      const bio = document.getElementById('profBio').value.trim();
+      const photoURL = pendingAvatar !== undefined ? pendingAvatar : (currentAccount.photoURL || '');
+      try {
+        await updateDoc(doc(db, 'users', currentAccount.uid), { displayName, bio, photoURL, updatedAt: serverTimestamp() });
+        await updateAuthProfile(auth.currentUser, { displayName });
+        Object.assign(currentAccount, { displayName, bio, photoURL });
+        renderHeaderAccount(); closeModal('profileModal'); toast('บันทึกโปรไฟล์ขึ้น Cloud แล้ว');
+      } catch (err) { toast(authErrorThai(err)); }
+    }
+
+    // ==================== บันทึกและกู้คืนข้อมูลล่าสุด ====================
+    function captureLatestState() {
+      return {
+        updatedAt: Date.now(),
+        activeSection: document.querySelector('.section.active')?.id || 'home',
+        formation: document.getElementById('formation')?.value || '4-3-3',
+        teamName: document.getElementById('teamName')?.value || '',
+        tacticName: document.getElementById('tacticName')?.value || '',
+        coords: Array.isArray(coords) ? coords.map(p => p.slice()) : [],
+        teams: Array.isArray(teams) ? teams : [],
+        tactics: Array.isArray(tactics) ? tactics : []
+      };
+    }
+    function userStateRef() { return doc(db, 'users', currentAccount.uid, 'state', 'latest'); }
+    async function saveLatestNow(silent = false) {
+      if (!currentAccount) return;
+      try {
+        const state = captureLatestState();
+        await setDoc(userStateRef(), state, { merge: true });
+        const info = document.getElementById('lastSyncInfo');
+        if (info) info.textContent = 'สถานะ: บันทึกบน Cloud เมื่อ ' + new Date(state.updatedAt).toLocaleString('th-TH');
+        if (!silent) toast('บันทึกข้อมูลขึ้น Cloud Firestore แล้ว');
+      } catch (err) { if (!silent) toast(authErrorThai(err)); }
+    }
+    function scheduleSaveLatest(delay = 300) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveLatestNow(true), delay);
+    }
+    async function applyLatestState() {
+      users = [];
+      teams = defaultTeams.map(t => ({ ...t }));
+      tactics = [];
+      coords = layouts['4-3-3'].map(a => a.slice());
+      let state = null;
+      try {
+        const snap = await getDoc(userStateRef());
+        if (snap.exists()) state = snap.data();
+      } catch (err) { toast(authErrorThai(err)); }
+      if (state) {
+        if (Array.isArray(state.teams)) teams = state.teams;
+        if (Array.isArray(state.tactics)) tactics = state.tactics;
+        const formationEl = document.getElementById('formation');
+        if (formationEl && state.formation && layouts[state.formation]) formationEl.value = state.formation;
+        if (typeof state.teamName === 'string') document.getElementById('teamName').value = state.teamName;
+        if (typeof state.tacticName === 'string') document.getElementById('tacticName').value = state.tacticName;
+        if (Array.isArray(state.coords) && state.coords.length === 11) coords = state.coords.map(p => Array.isArray(p) ? p.slice() : [p.x,p.y]);
+      }
+      renderPitch(); renderSaved(); renderTeams();
+      if (currentAccount?.role === 'admin') await loadUsers();
+      updateMetrics();
+      showPage(state?.activeSection || 'home', false);
+      const info = document.getElementById('lastSyncInfo');
+      if (info && state?.updatedAt) info.textContent = 'สถานะ: กู้คืนข้อมูลล่าสุดเมื่อ ' + new Date(state.updatedAt).toLocaleString('th-TH');
+    }
+    async function syncLatestNow(notify = false) {
+      await applyLatestState();
+      if (notify) toast('โหลดข้อมูลล่าสุดจาก Cloud Firestore แล้ว');
+    }
+    function updateMetrics() {
+      const um = document.getElementById('userMetric');
+      const tm = document.getElementById('tacticMetric');
+      if (um) um.textContent = currentAccount?.role === 'admin' ? users.length : '1';
+      if (tm) tm.textContent = tactics.length;
+    }
+
+    // ==================== Core App Logic ====================
+    function persist() {
+      document.getElementById('userMetric').textContent = users.length;
+      document.getElementById('tacticMetric').textContent = tactics.length;
+      scheduleSaveLatest(150);
+    }
+
+    function showPage(p, shouldSave = true) {
+      document.querySelectorAll('.section').forEach(x => x.classList.toggle('active', x.id === p));
+      document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === p));
+      if (p === 'teams') renderTeams();
+      if (p === 'users') renderUsers();
+      if (p === 'tactics') { renderPitch(); renderSaved(); }
+      window.scrollTo(0, 0);
+      if (shouldSave) scheduleSaveLatest(150);
+    }
+
+    document.getElementById('nav').addEventListener('click', e => {
+      const b = e.target.closest('[data-page]');
+      if (b) showPage(b.dataset.page);
+    });
+
+    function onFormationChange() {
+      const f = document.getElementById('formation').value;
+      coords = layouts[f].map(a => a.slice());
+      renderPitch();
+      scheduleSaveLatest(150);
+    }
+
+    function resetCoords() {
+      const f = document.getElementById('formation').value;
+      coords = layouts[f].map(a => a.slice());
+      renderPitch();
+      toast('รีเซ็ตตำแหน่งผู้เล่นแล้ว');
+    }
+
+    function renderPitch() {
+      const pitch = document.getElementById('pitch');
+      if (!pitch) return;
+      pitch.innerHTML = '';
+      coords.forEach((p, i) => {
+        const el = document.createElement('div');
+        el.className = 'player' + (i === 0 ? ' gk' : '');
+        el.style.left = p[0] + '%';
+        el.style.top = p[1] + '%';
+        el.innerHTML = `<div class="shirt">${i + 1}</div><small>${names[i]}</small>`;
+
+        el.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          el.classList.add('dragging');
+          const move = ev => {
+            const r = pitch.getBoundingClientRect();
+            const x = Math.max(5, Math.min(95, (ev.clientX - r.left) / r.width * 100));
+            const y = Math.max(5, Math.min(95, (ev.clientY - r.top) / r.height * 100));
+            coords[i] = [Number(x.toFixed(1)), Number(y.toFixed(1))];
+            el.style.left = coords[i][0] + '%';
+            el.style.top = coords[i][1] + '%';
+          };
+          const up = ev => {
+            el.releasePointerCapture(ev.pointerId);
+            el.classList.remove('dragging');
+            el.removeEventListener('pointermove', move);
+            el.removeEventListener('pointerup', up);
+            el.removeEventListener('pointercancel', up);
+            analyze();
+            scheduleSaveLatest(150);
+          };
+          el.addEventListener('pointermove', move);
+          el.addEventListener('pointerup', up);
+          el.addEventListener('pointercancel', up);
+        });
+
+        pitch.appendChild(el);
+      });
+      analyze();
+    }
+
+    function analyze() {
+      const f = document.getElementById('formation').value;
+      let def = 0, mid = 0, fwd = 0;
+      for (let i = 1; i < coords.length; i++) {
+        const y = coords[i][1];
+        if (y >= 64) def++;
+        else if (y >= 38) mid++;
+        else fwd++;
+      }
+      const z = document.getElementById('zoneSummary');
+      if (z) z.innerHTML = `<span class="zone-tag">รับ: ${def}</span><span class="zone-tag">กลาง: ${mid}</span><span class="zone-tag">รุก: ${fwd}</span>`;
+      const msg = {
+        '4-3-3': 'แผน 4-3-3 เน้นเกมรุกจากริมเส้น มีผู้เล่นแนวรุก 3 คน เหมาะกับทีมที่ต้องการเพรสซิ่งสูง ควรระวังพื้นที่ด้านหลังฟูลแบ็ก',
+        '4-4-2': 'แผน 4-4-2 มีสมดุลระหว่างเกมรุกและเกมรับ โครงสร้างเข้าใจง่าย เหมาะกับการเล่นสวนกลับ ควรประสานระยะห่างระหว่างกองกลางกับกองหน้า',
+        '3-5-2': 'แผน 3-5-2 เพิ่มความหนาแน่นแดนกลางและใช้วิงแบ็กเติมเกม ต้องมีวิงแบ็กที่วิ่งได้ต่อเนื่องและเซ็นเตอร์แบ็กสื่อสารกันดี'
+      };
+      document.getElementById('analysis').textContent = `${msg[f]} (พิกัดจริง: รับ ${def} / กลาง ${mid} / รุก ${fwd})`;
+    }
+
+    function saveTactic() {
+      const f = document.getElementById('formation').value;
+      const name = document.getElementById('tacticName').value.trim() || ('แผน ' + f);
+      const team = document.getElementById('teamName').value.trim() || 'ไม่ระบุทีม';
+      tactics.unshift({
+        name,
+        team,
+        formation: f,
+        coords: coords.map(p => p.slice()),
+        date: new Date().toLocaleString('th-TH')
+      });
+      persist();
+      renderSaved();
+      toast('บันทึกแผนเรียบร้อย');
+    }
+
+    function renderSaved() {
+      const el = document.getElementById('savedTactics');
+      if (!tactics.length) { el.textContent = 'ยังไม่มีแผนที่บันทึก'; return; }
+      el.innerHTML = tactics.map((t, i) => `
+        <div class="saved-item">
+          <span><b>${esc(t.name)}</b> · ${esc(t.team)} · <span class="pill">${esc(t.formation)}</span><div class="muted">${esc(t.date)}</div></span>
+          <div class="actions">
+            <button class="btn secondary sm" onclick="loadTactic(${i})">โหลด</button>
+            <button class="btn danger sm" onclick="delTactic(${i})">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadTactic(i) {
+      const t = tactics[i];
+      if (!t) return;
+      document.getElementById('formation').value = t.formation;
+      document.getElementById('teamName').value = t.team;
+      document.getElementById('tacticName').value = t.name;
+      coords = Array.isArray(t.coords) && t.coords.length === 11 ? t.coords.map(p => p.slice()) : layouts[t.formation].map(a => a.slice());
+      renderPitch();
+      scheduleSaveLatest(150);
+      toast('โหลดแผน "' + t.name + '" แล้ว');
+    }
+
+    function askConfirm(msg, cb) {
+      document.getElementById('confirmMessage').textContent = msg;
+      confirmAction = cb;
+      openModal('confirmModal');
+    }
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (typeof confirmAction === 'function') confirmAction();
+      confirmAction = null;
+    });
+
+    function delTactic(i) {
+      askConfirm(`ยืนยันลบแผน "${tactics[i].name}"?`, () => {
+        tactics.splice(i, 1);
+        persist();
+        renderSaved();
+        toast('ลบแผนแล้ว');
+      });
+    }
+
+    // ==================== จัดการทีม (Modal CRUD) ====================
+    function renderTeams() {
+      const q = document.getElementById('teamSearch').value.toLowerCase();
+      const a = teams.map((t, i) => ({ ...t, i })).filter(t => (t.name + t.coach).toLowerCase().includes(q));
+      document.getElementById('teamList').innerHTML = `<table class="table"><tr><th>ชื่อทีม</th><th>ผู้ฝึกสอน</th><th>ผู้เล่น</th><th>จัดการ</th></tr>${a.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.coach)}</td><td>${t.players}</td><td><button class="btn secondary sm" onclick="openTeamModal(${t.i})">แก้ไข</button> <button class="btn danger sm" onclick="deleteTeam(${t.i})">ลบ</button></td></tr>`).join('')}</table>`;
+    }
+
+    function openTeamModal(idx = -1) {
+      document.getElementById('teamIdx').value = idx;
+      if (idx >= 0) {
+        document.getElementById('teamModalTitle').textContent = 'แก้ไขทีม';
+        document.getElementById('mTeamName').value = teams[idx].name;
+        document.getElementById('mTeamCoach').value = teams[idx].coach;
+        document.getElementById('mTeamPlayers').value = teams[idx].players;
+      } else {
+        document.getElementById('teamModalTitle').textContent = 'เพิ่มทีม';
+        document.getElementById('mTeamName').value = '';
+        document.getElementById('mTeamCoach').value = '';
+        document.getElementById('mTeamPlayers').value = 20;
+      }
+      openModal('teamModal');
+    }
+
+    function submitTeam() {
+      const idx = Number(document.getElementById('teamIdx').value);
+      const name = document.getElementById('mTeamName').value.trim();
+      const coach = document.getElementById('mTeamCoach').value.trim() || '-';
+      const players = Math.max(0, Number(document.getElementById('mTeamPlayers').value) || 0);
+      if (!name) { toast('กรุณากรอกชื่อทีม'); return; }
+      if (idx >= 0) teams[idx] = { name, coach, players };
+      else teams.push({ name, coach, players });
+      persist();
+      renderTeams();
+      closeModal('teamModal');
+      toast('บันทึกข้อมูลทีมแล้ว');
+    }
+
+    function deleteTeam(i) {
+      askConfirm(`ยืนยันลบทีม "${teams[i].name}"?`, () => {
+        teams.splice(i, 1);
+        persist();
+        renderTeams();
+        toast('ลบทีมแล้ว');
+      });
+    }
+
+    // ==================== จัดการผู้ใช้งาน (Modal CRUD) ====================
+    function renderUsers() {
+      if (currentAccount?.role !== 'admin') { document.getElementById('userList').textContent = 'เฉพาะผู้ดูแลระบบเท่านั้น'; return; }
+      const q = document.getElementById('userSearch').value.toLowerCase();
+      const a = users.map((u, i) => ({ ...u, i })).filter(u => (u.name + u.email + u.role).toLowerCase().includes(q));
+      document.getElementById('userList').innerHTML = `<table class="table"><tr><th>ชื่อผู้ใช้</th><th>อีเมล</th><th>สิทธิ์</th><th>จัดการ</th></tr>${a.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><span class="pill">${esc(u.role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก')}</span></td><td><button class="btn secondary sm" onclick="openUserModal(${u.i})">แก้ไข</button> <button class="btn danger sm" onclick="deleteUser(${u.i})" title="ต้องลบบัญชีผ่าน Firebase Console">ลบ</button></td></tr>`).join('')}</table>`;
+    }
+
+    function openUserModal(idx = -1) {
+      document.getElementById('userIdx').value = idx;
+      if (idx >= 0) {
+        document.getElementById('userModalTitle').textContent = 'แก้ไขผู้ใช้งาน';
+        document.getElementById('mUserName').value = users[idx].name;
+        document.getElementById('mUserEmail').value = users[idx].email;
+        document.getElementById('mUserRole').value = users[idx].role === 'admin' ? 'ผู้ดูแล' : 'สมาชิก';
+      } else {
+        document.getElementById('userModalTitle').textContent = 'เพิ่มผู้ใช้งาน';
+        document.getElementById('mUserName').value = '';
+        document.getElementById('mUserEmail').value = '';
+        document.getElementById('mUserRole').value = 'สมาชิก';
+      }
+      openModal('userModal');
+    }
+
+    async function submitUser() {
+      if (currentAccount?.role !== 'admin') { toast('เฉพาะผู้ดูแลระบบเท่านั้น'); return; }
+      const idx = Number(document.getElementById('userIdx').value);
+      const name = document.getElementById('mUserName').value.trim();
+      const role = document.getElementById('mUserRole').value === 'ผู้ดูแล' ? 'admin' : 'user';
+      if (!name) { toast('กรุณากรอกชื่อผู้ใช้งาน'); return; }
+      if (idx < 0 || !users[idx]?.uid) { toast('ผู้ใช้ใหม่ต้องสมัครผ่านหน้าสมัครสมาชิกก่อน จึงจะปรากฏในรายการ'); return; }
+      try {
+        await updateDoc(doc(db, 'users', users[idx].uid), { displayName: name, role, updatedAt: serverTimestamp() });
+        await loadUsers(); renderUsers(); closeModal('userModal'); toast('ปรับปรุงข้อมูลผู้ใช้แล้ว');
+      } catch (err) { toast(authErrorThai(err)); }
+    }
+
+    function deleteUser(i) {
+      toast('การลบบัญชี Authentication ต้องดำเนินการจาก Firebase Console หรือระบบผู้ดูแลฝั่งเซิร์ฟเวอร์');
+    }
+
+    async function loadUsers() {
+      if (currentAccount?.role !== 'admin') { users = []; updateMetrics(); return; }
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        users = snap.docs.map(d => ({ uid: d.id, ...d.data(), name: d.data().displayName || d.data().email || '-' }));
+        renderUsers(); updateMetrics();
+      } catch (err) { toast(authErrorThai(err)); }
+    }
+
+    // ==================== ผูกเหตุการณ์บันทึกอัตโนมัติ ====================
+    document.addEventListener('input', () => scheduleSaveLatest(300));
+    document.addEventListener('change', () => scheduleSaveLatest(150));
+    document.addEventListener('drop', () => scheduleSaveLatest(150));
+    window.addEventListener('beforeunload', saveLatestNow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveLatestNow();
+    });
+
+
+    // Firebase session observer: restore the signed-in account and its cloud data.
+    onAuthStateChanged(auth, async (user) => {
+      const authScreen = document.getElementById('authScreen');
+      const appShell = document.getElementById('appShell');
+      if (!user) {
+        currentAccount = null; window.currentUserEmail = ''; window.currentUserId = '';
+        appShell.classList.add('hidden'); authScreen.classList.remove('hidden'); return;
+      }
+      try {
+        const userRef = doc(db, 'users', user.uid);
+        let userSnap = await getDoc(userRef);
+        if (!userSnap.exists()) {
+          const initial = { uid:user.uid, email:user.email || '', displayName:user.displayName || user.email || 'ผู้ใช้', bio:'', photoURL:'', role:'user', createdAt:serverTimestamp(), updatedAt:serverTimestamp() };
+          await setDoc(userRef, initial); userSnap = await getDoc(userRef);
+        }
+        const profile = userSnap.data();
+        currentAccount = { uid:user.uid, email:user.email || '', displayName:profile.displayName || user.displayName || user.email, bio:profile.bio || '', photoURL:profile.photoURL || '', role:profile.role || 'user' };
+        window.currentUserEmail = currentAccount.email; window.currentUserId = user.uid;
+        authScreen.classList.add('hidden'); appShell.classList.remove('hidden');
+        renderHeaderAccount(); await applyLatestState();
+      } catch (err) {
+        toast('โหลดข้อมูลไม่สำเร็จ: ' + authErrorThai(err));
+      }
+    });
+
+    // Keep all inline HTML handlers working after switching to ES modules.
+    Object.assign(window, {
+      esc, toast, openModal, closeModal, switchAuthTab, loginAccount, registerAccount, logoutAccount,
+      openProfileModal, onProfileFileChange, clearProfileAvatar, saveProfile, renderProfilePreview,
+      syncLatestNow, saveLatestNow, scheduleSaveLatest, showPage, onFormationChange, resetCoords,
+      renderPitch, analyze, saveTactic, renderSaved, loadTactic, askConfirm, delTactic,
+      renderTeams, openTeamModal, submitTeam, deleteTeam, renderUsers, openUserModal, submitUser, deleteUser
+    });
+  </script>
+</body>
+</html>
